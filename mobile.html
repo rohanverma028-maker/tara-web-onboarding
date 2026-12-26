@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tara web onboarding — mobile view (iPhone + Android)</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&family=Plus+Jakarta+Sans:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    body { margin: 0; padding: 24px 28px 48px; background: #eef3f0; font-family: 'DM Sans', sans-serif; color: #12211c; }
+    h1 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 22px; margin: 0 0 4px; }
+    .lead { color: #677e77; margin: 0 0 16px; font-size: 14px; max-width: 900px; line-height: 1.5; }
+    .bar { position: sticky; top: 0; z-index: 5; background: #eef3f0; padding: 10px 0 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .bar b { font-size: 13px; margin-right: 4px; }
+    .bar button { border: 1px solid #d5e2db; background: #fff; border-radius: 999px; padding: 6px 12px; font: 600 13px 'DM Sans'; color: #12211c; cursor: pointer; }
+    .bar button.on { background: #30a66f; border-color: #30a66f; color: #fff; }
+    .bar label { font-size: 13px; margin-left: 10px; display: flex; gap: 6px; align-items: center; }
+    .row { display: flex; gap: 36px; flex-wrap: wrap; align-items: flex-start; }
+    .name { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+    .size { font-size: 12px; color: #677e77; margin-bottom: 10px; }
+    .phone { border: 10px solid #111; border-radius: 42px; overflow: hidden; background: #f9fbfa; box-shadow: 0 10px 30px rgba(0,0,0,.12); }
+    .phone.android { border-radius: 30px; }
+    iframe { border: 0; display: block; }
+    .open { display: inline-flex; gap: 16px; align-items: center; background: #fff; border: 1px solid #d5e2db; border-radius: 16px; padding: 12px 16px; margin-bottom: 8px; }
+    .open img { width: 96px; height: 96px; }
+    .open p { margin: 0; font-size: 13px; color: #3d524b; line-height: 1.5; }
+    a { color: #30a66f; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>Tara web onboarding: mobile view</h1>
+  <p class="lead">
+    Six real screen sizes covering small Android, Galaxy/Redmi, Pixel, iPhone SE, iPhone 15 and iPhone 16 Pro Max.
+    Every phone is live, so you can tap through it. Use the step buttons to move all phones to the same screen.
+  </p>
+
+  <div class="bar" id="bar"></div>
+  <div class="row" id="row"></div>
+
+  <script>
+    const PHONES = [
+      ['Small Android', 'Galaxy J / older Android', 360, 640, 'android'],
+      ['Galaxy A / Redmi', 'Most common in India', 360, 800, 'android'],
+      ['Pixel 7 / Redmi Note', 'Large Android', 412, 915, 'android'],
+      ['iPhone SE', '2nd / 3rd gen', 375, 667, 'iphone'],
+      ['iPhone 15 / 16', 'Standard iPhone', 393, 852, 'iphone'],
+      ['iPhone 16 Pro Max', 'Largest iPhone', 440, 956, 'iphone'],
+    ];
+    let sample = false;
+    const src = () => 'prototype.html' + (sample ? '?demo=1' : '');
+    document.getElementById('row').innerHTML = PHONES.map(([n, s, w, h, kind]) => `
+      <div>
+        <div class="name">${n}</div>
+        <div class="size">${s} · ${w} × ${h}</div>
+        <div class="phone ${kind}" style="width:${w}px;height:${h}px"><iframe src="${src()}#1" style="width:${w}px;height:${h}px"></iframe></div>
+      </div>`).join('');
+
+    const STEPS = ['Focus', 'Name', 'Gender', 'Birth date', 'Language', 'Height', 'Weight', 'Target', 'Starting point', 'Diet', 'Log in'];
+    const bar = document.getElementById('bar');
+    bar.innerHTML = '<b>Go to step:</b>' + STEPS.map((t, i) => `<button data-n="${i + 1}">${i + 1} · ${t}</button>`).join('')
+      + '<label><input type="checkbox" id="sample" /> Sample answers</label>';
+    const frames = () => [...document.querySelectorAll('iframe')];
+    bar.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      bar.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      frames().forEach(f => { f.src = src() + '#' + b.dataset.n; });
+    });
+    document.getElementById('sample').addEventListener('change', e => {
+      sample = e.target.checked;
+      const n = (bar.querySelector('button.on') || { dataset: { n: 1 } }).dataset.n;
+      frames().forEach(f => { f.src = src() + '#' + n; });
+    });
+  </script>
+</body>
+</html>

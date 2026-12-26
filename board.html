@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tara — Web onboarding board (for tech)</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&family=Plus+Jakarta+Sans:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    body { margin: 0; padding: 32px; background: #eef3f0; font-family: 'DM Sans', sans-serif; color: #12211c; }
+    h1 { font-family: 'Plus Jakarta Sans', sans-serif; margin: 0 0 6px; }
+    .lead { color: #677e77; margin: 0 0 28px; max-width: 900px; line-height: 1.5; }
+    .grid { display: flex; flex-wrap: wrap; gap: 28px; }
+    .item { width: 390px; }
+    .item h2 { font-size: 15px; margin: 0 0 8px; }
+    iframe { width: 390px; height: 844px; border: 1px solid #e2e9e4; border-radius: 24px; background: #f9fbfa; }
+    .spec { font-size: 13px; color: #3d524b; line-height: 1.5; margin-top: 8px; }
+    a { color: #30a66f; font-weight: 600; }
+    .fit { background: #fff; border: 1px solid #e2e9e4; border-radius: 16px; padding: 20px 24px; margin: 0 0 32px; max-width: 1100px; font-size: 14px; line-height: 1.6; color: #3d524b; }
+    .fit h2 { font-size: 16px; color: #12211c; margin: 0 0 8px; }
+    .fit ul { margin: 0 0 18px; padding-left: 20px; }
+    .fit p { margin: 0 0 8px; }
+    code { background: #fff; border: 1px solid #e2e9e4; border-radius: 4px; padding: 0 4px; }
+  </style>
+</head>
+<body>
+  <h1>Tara web onboarding — 9 questions + starting point + checkout</h1>
+  <p class="lead">
+    Landing CTA "Get my personalised plan" (and every other CTA on try.caretara.com) opens step 1 instead of today's phone popup.
+    Questions, options and defaults are the same as the Tara app. Styling uses only the site's own tokens and components.
+    Step 11 replaces today's two popups: people log in with phone OR email, then the current Razorpay UPI AutoPay checkout opens unchanged (real Razorpay screens shown last).
+    Clickable version: <a href="prototype.html">prototype.html</a> · all phone sizes: <a href="mobile.html">mobile.html</a> · laptop and desktop sizes: <a href="desktop.html">desktop.html</a>.
+    Page source (HTML + Tailwind, site tokens): <a href="prototype.html" download>download prototype.html</a>.
+  </p>
+
+  <div class="fit">
+    <h2>Screen fit: build rules</h2>
+    <ul>
+      <li>Page is exactly one screen tall (<code>height: 100dvh</code>, not <code>100vh</code>), so mobile browser bars never hide the button.</li>
+      <li>Three fixed parts: top bar (back · TARA · n/11 · progress), heading, bottom button. Only the middle (options) scrolls. The heading never scrolls away.</li>
+      <li>Content column max 448px (<code>max-w-md</code>), centred on tablet, laptop and desktop. Side padding 16px.</li>
+      <li>Short screens (height ≤ 500px, e.g. phone held sideways): smaller heading and top bar, footer line under the button hidden.</li>
+      <li>Focus ring on inputs must not be cut by the scroll area (4px top padding inside it).</li>
+      <li>Google sign-in: full screen on phone, centred popup on laptop and desktop (Google's own Identity Services does this).</li>
+      <li>Razorpay is opened by Razorpay's own script, which is already responsive; the screenshots here are only for review.</li>
+    </ul>
+    <h2>Tested: no sideways scroll, no cut text, button and heading always on screen, every option reachable</h2>
+    <p>All 11 steps plus the Email tab, Google chooser and both Razorpay screens, on 22 screen sizes:</p>
+    <p><b>iPhone:</b> SE 1st gen 320×568 · SE 2nd/3rd 375×667 · 12/13 mini 375×812 · 12–14 390×844 · 15/16 393×852 · 15 Pro Max 430×932 · 16 Pro Max 440×956<br />
+      <b>Android:</b> small 360×640 · Chrome with bars 360×660 · Galaxy S8/S9 360×740 · Galaxy A / Redmi 360×800 · Galaxy S23/S24 384×854 · Pixel 7 / Redmi Note 412×915 · phone sideways 844×390<br />
+      <b>Tablet:</b> iPad mini 768×1024 · iPad Air 820×1180<br />
+      <b>Laptop / desktop:</b> 1280×720 · 1366×768 · 1440×900 · 1536×864 · 1920×1080 · 2560×1440</p>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <h1 style="margin-top:48px">Message variants (height 5 ft 4 in)</h1>
+  <p class="lead">Every BMI range, every target-weight message, and the starting point at each BMI.</p>
+  <div class="grid" id="variants"></div>
+  <script>
+    const SPECS = [
+      ['1 · Main focus', '<code>goals</code> = one of weight_loss, thyroid, pcos, mental_health, diabetes, hair_fall, gut_health, heart_health. Single select. Back arrow returns to the landing page.'],
+      ['2 · Name', '<code>name</code>, text, min 2 chars after trim. Error: "Name must be at least 2 characters".'],
+      ['3 · Gender', '<code>gender</code> = <code>female</code> | <code>male</code> | <code>other</code>. Single select, required.'],
+      ['4 · Date of Birth', '<code>dob</code> {day, month 0–11, year 1960–2020}. Default 12 Jan 1990 (app default).'],
+      ['5 · Language', '<code>lang</code> = <code>hi</code> | <code>en</code>. Single select, required.'],
+      ['6 · Height', '<code>height</code> saved in cm = round((ft×12 + in) × 2.54). Feet 3–7, inches 0–11, default 5 ft 5 in.'],
+      ['7 · Current Weight', '<code>weight</code> kg, 30–200, default 65. BMI card appears live: BMI = kg / (height m)². Ranges (WHO): &lt;18.5 underweight (blue), 18.5–24.9 normal (green), 25–29.9 overweight (amber), ≥30 obese (red). Hidden while the typed number is incomplete.'],
+      ['8 · Target Weight', '<code>targetWeight</code> kg. Same = "Maintain weight". Loss &lt;10% = "Get moving: lose X%". Loss ≥10% = "Unlock health benefits: lose X%". X = round(loss / current × 100). No card + Continue off if target BMI &lt;18.5, or target &gt; current when focus is Weight Loss. Other focuses may gain up to BMI 24.9.'],
+      ['9 · Your starting point', 'New screen (copied from Simple). BMI bar 15 · 18.5 · 25 · 30 · 40 with "You - X" marker, range box, and Profile: main focus, height, current weight, goal (lose / gain / maintain kg). Unisex drawn figure whose build follows BMI; no gender, no photo.'],
+      ['10 · Diet Preferences', '<code>dietPrefs</code> = any of vegetarian, non_vegetarian, vegan, eggetarian, jain, no_preference. Multi select, at least 1.'],
+      ['11 · Log in: Phone / Email tabs', 'Tab switch (like Illume Labs). Phone tab: +91 + 10 digits. Email tab: email, or Continue with Google (Google account chooser, then Razorpay). Button enables when the open tab is valid. Then lead-webhook + Meta events + /create-subscription + Razorpay, as today.'],
+    ];
+    const RZP = [
+      ['Google · choose an account', '11c-google-account-phone.png', 'Google\'s own account chooser (Google Identity Services, opens on tap of Continue with Google). Picking an account fills the email, then Razorpay opens. On laptop it is a popup window.'],
+      ['Razorpay · email path', 'razorpay-1-contact-phone.png', 'Real Razorpay screen. With only an email, Razorpay asks for the mobile number before payment.'],
+      ['Razorpay · UPI AutoPay', 'razorpay-2-upi-phone.png', 'Real Razorpay screen. With a phone number, checkout opens straight here.'],
+    ];
+    document.getElementById('grid').innerHTML = SPECS.map(([t, s], i) => `
+      <div class="item">
+        <h2>${t}</h2>
+        <iframe src="prototype.html?demo=1#${i + 1}"></iframe>
+        <div class="spec">${s}</div>
+      </div>`).join('') + RZP.map(([t, img, s]) => `
+      <div class="item">
+        <h2>${t}</h2>
+        <img src="screens/${img}" style="width:390px;height:844px;border:1px solid #e2e9e4;border-radius:24px;display:block" />
+        <div class="spec">${s}</div>
+      </div>`).join('');
+    const VAR = [
+      ['BMI card · underweight', 'bmi-1-underweight'], ['BMI card · normal', 'bmi-2-normal'],
+      ['BMI card · overweight', 'bmi-3-overweight'], ['BMI card · obese', 'bmi-4-obese'],
+      ['Target · maintain', 'target-1-maintain'], ['Target · lose &lt;10%', 'target-2-get-moving'],
+      ['Target · lose ≥10%', 'target-3-unlock-benefits'], ['Target · higher than current (blocked)', 'target-4-blocked-higher'],
+      ['Target · BMI under 18.5 (blocked)', 'target-5-blocked-too-low'],
+      ['Starting point · underweight', 'start-1-underweight'], ['Starting point · normal', 'start-2-normal'],
+      ['Starting point · overweight', 'start-3-overweight'], ['Starting point · obese', 'start-4-obese'],
+    ];
+    document.getElementById('variants').innerHTML = VAR.map(([t, f]) => `
+      <div class="item">
+        <h2>${t}</h2>
+        <img src="screens/variants/${f}.png" style="width:390px;height:844px;border:1px solid #e2e9e4;border-radius:24px;display:block" />
+      </div>`).join('');
+  </script>
+</body>
+</html>

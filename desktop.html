@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tara web onboarding — laptop and desktop view</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&family=Plus+Jakarta+Sans:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    body { margin: 0; padding: 24px 28px 48px; background: #eef3f0; font-family: 'DM Sans', sans-serif; color: #12211c; }
+    h1 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 22px; margin: 0 0 4px; }
+    .lead { color: #677e77; margin: 0 0 12px; font-size: 14px; max-width: 900px; line-height: 1.5; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .bar b { font-size: 13px; margin-right: 4px; min-width: 92px; }
+    .bar button { border: 1px solid #d5e2db; background: #fff; border-radius: 999px; padding: 6px 12px; font: 600 13px 'DM Sans'; color: #12211c; cursor: pointer; }
+    .bar button.on { background: #30a66f; border-color: #30a66f; color: #fff; }
+    .bar label { font-size: 13px; margin-left: 10px; display: flex; gap: 6px; align-items: center; }
+    .info { font-size: 13px; color: #677e77; margin: 14px 0 8px; }
+    .info a { color: #30a66f; font-weight: 600; }
+    #stage { width: 100%; }
+    .screen { border: 12px solid #1f2623; border-radius: 14px; overflow: hidden; background: #f9fbfa; box-shadow: 0 10px 30px rgba(0,0,0,.14); transform-origin: top left; }
+    iframe { border: 0; display: block; }
+  </style>
+</head>
+<body>
+  <h1>Tara web onboarding: laptop and desktop view</h1>
+  <p class="lead">
+    Pick a screen. The flow runs at that screen's real size and is shrunk to fit this window, so it looks exactly as it would on that screen.
+    It is live, so you can click through it.
+  </p>
+  <div class="bar" id="sizes"></div>
+  <div class="bar" id="steps"></div>
+  <div class="info" id="info"></div>
+  <div id="stage"><div class="screen" id="screen"><iframe id="f"></iframe></div></div>
+
+  <script>
+    const SIZES = [
+      ['Small laptop', 1280, 720],
+      ['Laptop (most common)', 1366, 768],
+      ['MacBook Air', 1440, 900],
+      ['Laptop 15"', 1536, 864],
+      ['Desktop Full HD', 1920, 1080],
+      ['Desktop 2K', 2560, 1440],
+      ['iPad', 820, 1180],
+    ];
+    const STEPS = ['Focus', 'Name', 'Gender', 'Birth date', 'Language', 'Height', 'Weight', 'Target', 'Starting point', 'Diet', 'Log in'];
+    let cur = SIZES[1], step = 1, sample = false;
+    const f = document.getElementById('f'), screen = document.getElementById('screen');
+    const src = () => 'prototype.html' + (sample ? '?demo=1' : '') + '#' + step;
+
+    function layout() {
+      const [name, w, h] = cur;
+      f.style.width = w + 'px'; f.style.height = h + 'px';
+      const stage = document.getElementById('stage');
+      const availW = stage.clientWidth - 24;
+      const availH = Math.max(320, innerHeight - stage.getBoundingClientRect().top - window.scrollY - 40);
+      const k = Math.min(1, availW / w, availH / h);
+      screen.style.transform = `scale(${k})`;
+      document.getElementById('stage').style.height = (h + 24) * k + 'px';
+      const direct = new URL('prototype.html', location.href).href;
+      document.getElementById('info').innerHTML =
+        `${name} · ${w} × ${h}${k < 1 ? ` · shown at ${Math.round(k * 100)}%` : ' · actual size'} · Open full screen on this computer: <a href="${direct}" target="_blank">${direct}</a>`;
+    }
+
+    const sizes = document.getElementById('sizes');
+    sizes.innerHTML = '<b>Screen:</b>' + SIZES.map((s, i) => `<button data-i="${i}" class="${s === cur ? 'on' : ''}">${s[0]} · ${s[1]}×${s[2]}</button>`).join('');
+    sizes.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      cur = SIZES[b.dataset.i];
+      sizes.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      layout();
+    });
+
+    const steps = document.getElementById('steps');
+    steps.innerHTML = '<b>Go to step:</b>' + STEPS.map((t, i) => `<button data-n="${i + 1}">${i + 1} · ${t}</button>`).join('')
+      + '<label><input type="checkbox" id="sample" /> Sample answers</label>';
+    steps.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      step = +b.dataset.n;
+      steps.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      f.src = src();
+    });
+    document.getElementById('sample').addEventListener('change', e => {
+      sample = e.target.checked;
+      try { step = parseInt(f.contentWindow.location.hash.slice(1), 10) || step; } catch (_) {}
+      f.src = src();
+    });
+
+    f.src = src();
+    layout();
+    addEventListener('resize', layout);
+  </script>
+</body>
+</html>

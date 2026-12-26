@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tara — Web onboarding</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Same tokens as try.caretara.com (index-CzfEbwTy.css :root)
+    tailwind.config = {
+      theme: {
+        extend: {
+          screens: { short: { raw: '(max-height: 500px)' } },
+          colors: {
+            border: 'hsl(var(--border))',
+            input: 'hsl(var(--input))',
+            ring: 'hsl(var(--ring))',
+            background: 'hsl(var(--background))',
+            foreground: 'hsl(var(--foreground))',
+            primary: { DEFAULT: 'hsl(var(--primary))', foreground: 'hsl(var(--primary-foreground))' },
+            secondary: { DEFAULT: 'hsl(var(--secondary))', foreground: 'hsl(var(--secondary-foreground))' },
+            muted: { DEFAULT: 'hsl(var(--muted))', foreground: 'hsl(var(--muted-foreground))' },
+            destructive: { DEFAULT: 'hsl(var(--destructive))' },
+            card: { DEFAULT: 'hsl(var(--card))', foreground: 'hsl(var(--card-foreground))' },
+          },
+          borderRadius: {
+            lg: 'var(--radius)',
+            md: 'calc(var(--radius) - 2px)',
+            sm: 'calc(var(--radius) - 4px)',
+          },
+          fontFamily: {
+            sans: ['DM Sans', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --background: 140 20% 98%;
+      --foreground: 160 30% 10%;
+      --card: 0 0% 100%;
+      --card-foreground: 160 30% 10%;
+      --primary: 152 55% 42%;
+      --primary-foreground: 0 0% 100%;
+      --secondary: 145 30% 94%;
+      --secondary-foreground: 160 30% 15%;
+      --muted: 140 15% 95%;
+      --muted-foreground: 160 10% 45%;
+      --destructive: 0 84.2% 60.2%;
+      --border: 140 15% 90%;
+      --input: 140 15% 90%;
+      --ring: 152 55% 42%;
+      --radius: .75rem;
+    }
+    body { font-family: 'DM Sans', sans-serif; }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
+  </style>
+</head>
+<body class="bg-background text-foreground antialiased">
+  <div id="app"></div>
+
+<script>
+/* ---------- lucide icons (same set the site uses) ---------- */
+const svg = (d, cls = 'h-4 w-4') =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${cls}">${d}</svg>`;
+const I = {
+  arrowLeft:  c => svg('<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>', c),
+  arrowRight: c => svg('<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>', c),
+  check:      c => svg('<path d="M20 6 9 17l-5-5"/>', c),
+  chevron:    c => svg('<path d="m6 9 6 6 6-6"/>', c),
+  minus:      c => svg('<path d="M5 12h14"/>', c),
+  plus:       c => svg('<path d="M5 12h14"/><path d="M12 5v14"/>', c),
+};
+
+/* ---------- data (copy + options from Tara app, origin/main) ---------- */
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const YEARS  = Array.from({ length: 61 }, (_, i) => 1960 + i);
+const LANGS = [
+  { id: 'hi', label: 'Hindi',   example: 'Mujhe aise baat karna pasand hai' },
+  { id: 'en', label: 'English', example: 'I prefer to talk/Type like this' },
+];
+const GENDERS = [
+  { id: 'female', label: 'Female' },
+  { id: 'male',   label: 'Male' },
+  { id: 'other',  label: 'Others' },
+];
+const GOALS = [
+  { id: 'weight_loss',   label: 'Weight Loss' },
+  { id: 'thyroid',       label: 'Thyroid' },
+  { id: 'pcos',          label: 'PCOS & Periods' },
+  { id: 'mental_health', label: 'Mental Health' },
+  { id: 'diabetes',      label: 'Diabetes' },
+  { id: 'hair_fall',     label: 'Hair Fall' },
+  { id: 'gut_health',    label: 'Gut Health' },
+  { id: 'heart_health',  label: 'Heart Health' },
+];
+const DIETS = [
+  { id: 'vegetarian',     label: 'Vegetarian' },
+  { id: 'non_vegetarian', label: 'Non-Vegetarian' },
+  { id: 'vegan',          label: 'Vegan' },
+  { id: 'eggetarian',     label: 'Eggetarian' },
+  { id: 'jain',           label: 'Jain' },
+  { id: 'no_preference',  label: 'No Preference' },
+];
+
+/* ---------- state (defaults = app OnboardingContext DEFAULTS) ---------- */
+const params = new URLSearchParams(location.search);
+const S = {
+  goal: null, name: '', gender: null,
+  dob: { day: 12, month: 0, year: 1990 },
+  lang: null, heightFt: 5, heightIn: 5,
+  weight: 65, targetWeight: 60,
+  dietPrefs: [], auth: 'phone', phone: '', email: '',
+};
+if (params.has('demo')) Object.assign(S, {
+  goal: 'weight_loss', name: 'Priya', gender: 'female',
+  dob: { day: 14, month: 7, year: 1994 },
+  lang: 'en', heightFt: 5, heightIn: 4,
+  weight: 72, targetWeight: 64,
+  dietPrefs: ['vegetarian'], phone: '9876543210',
+});
+const TOTAL = 11;
+const BAD = {};
+const cm  = () => Math.round((S.heightFt * 12 + S.heightIn) * 2.54);
+const lbs = kg => Math.round(kg * 2.205);
+const phoneOk = () => S.phone.length === 10;
+const emailOk = () => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(S.email.trim());
+
+/* ---------- shared pieces ---------- */
+const optionRow = ({ selected, title, sub, multi, onclick }) => `
+  <button type="button" onclick="${onclick}"
+    class="w-full flex items-center justify-between gap-3 rounded-2xl border px-5 py-4 text-left shadow-sm transition-colors
+           ${selected ? 'border-primary bg-secondary' : 'border-border bg-card'}">
+    <span>
+      <span class="block font-semibold ${selected ? 'text-primary' : 'text-foreground'}">${title}</span>
+      ${sub ? `<span class="block text-sm text-muted-foreground mt-0.5">${sub}</span>` : ''}
+    </span>
+    <span class="flex h-5 w-5 flex-shrink-0 items-center justify-center ${multi ? 'rounded-[4px]' : 'rounded-full'} border-2
+                 ${selected ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-background'}">
+      ${selected ? I.check('h-3.5 w-3.5') : ''}
+    </span>
+  </button>`;
+
+const selectField = (label, id, options, value, onchange) => `
+  <div class="space-y-1.5">
+    <label for="${id}" class="text-sm font-medium leading-none">${label}</label>
+    <div class="relative">
+      <select id="${id}" onchange="${onchange}"
+        class="flex h-12 w-full appearance-none items-center rounded-md border border-input bg-background px-3 pr-9 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+        ${options.map(o => `<option value="${o.v}" ${o.v == value ? 'selected' : ''}>${o.t}</option>`).join('')}
+      </select>
+      <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground opacity-50">${I.chevron('h-4 w-4')}</span>
+    </div>
+  </div>`;
+
+const stepper = (key, min, max) => `
+  <div class="bg-card rounded-2xl border border-border shadow-sm p-6">
+    <div class="flex items-center justify-between">
+      <button type="button" onclick="bump('${key}',-1,${min},${max})" aria-label="Decrease"
+        class="flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-primary">${I.minus('h-5 w-5')}</button>
+      <div class="text-center">
+        <div class="flex items-baseline justify-center gap-1">
+          <input id="${key}" type="number" inputmode="numeric" min="${min}" max="${max}" value="${S[key]}"
+            oninput="setNum('${key}',this.value,${min},${max})" style="width:${String(S[key]).length + 0.2}ch"
+            class="bg-transparent text-center font-display text-5xl font-extrabold text-foreground focus:outline-none" />
+          <span class="text-muted-foreground text-lg">kg</span>
+        </div>
+        <p id="${key}-lbs" class="text-sm text-muted-foreground mt-1">${lbs(S[key])} lbs</p>
+      </div>
+      <button type="button" onclick="bump('${key}',1,${min},${max})" aria-label="Increase"
+        class="flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-primary">${I.plus('h-5 w-5')}</button>
+    </div>
+  </div>`;
+
+const textInput = (id, type, mode, placeholder, value, oninput) => `
+  <input id="${id}" type="${type}" ${mode ? `inputmode="${mode}"` : ''} placeholder="${placeholder}" value="${value}" oninput="${oninput}"
+    class="flex h-12 w-full rounded-md border border-input bg-background px-3 py-2 text-lg placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" />`;
+
+/* ---------- BMI + weight messages (pattern from Simple's onboarding) ---------- */
+const ICON = {
+  weight: c => svg('<circle cx="12" cy="5" r="3"/><path d="M6.5 8a2 2 0 0 0-1.905 1.46L2.1 18.5A2 2 0 0 0 4 21h16a2 2 0 0 0 1.925-2.54L19.4 9.5A2 2 0 0 0 17.48 8Z"/>', c),
+  heart:  c => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="${c}"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`,
+  ok:     c => svg('<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>', c),
+  alert:  c => svg('<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>', c),
+  target: c => svg('<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>', c),
+  ruler:  c => svg('<path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/>', c),
+  flag:   c => svg('<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>', c),
+};
+
+const bmiOf = kg => kg / Math.pow(cm() / 100, 2);
+const bmiFmt = b => b.toFixed(1);
+// WHO ranges, same scale Simple shows (15 · 18.5 · 25 · 30 · 40)
+const BMI_RANGES = {
+  under:  { word: 'underweight', tile: 'bg-sky-100 text-sky-600',     box: 'bg-sky-50 text-sky-900',     badge: 'Low BMI',
+            msg: "Let's build you up the healthy way. We'll use your BMI to create a plan that helps you gain strength and energy.",
+            box_msg: 'Building strength and a healthy weight will be your first focus.' },
+  normal: { word: 'normal',      tile: 'bg-secondary text-primary',   box: 'bg-secondary text-foreground', badge: 'Healthy BMI',
+            msg: "You're starting from a great place! Now we'll use your BMI to create a program tailored to your needs.",
+            box_msg: 'An excellent baseline to begin toning up and achieving your ideal body.' },
+  over:   { word: 'overweight',  tile: 'bg-amber-100 text-amber-600', box: 'bg-amber-50 text-amber-900', badge: 'Above-healthy BMI',
+            msg: "You have some work ahead of you, but it's great that you're taking this first step. We'll use your BMI to create a weight loss program just for you.",
+            box_msg: 'A steady, realistic plan can bring you back into the healthy range.' },
+  obese:  { word: 'obese',       tile: 'bg-red-100 text-red-600',     box: 'bg-red-50 text-red-900',     badge: 'High BMI',
+            msg: "This is a brave first step, and you're not alone. We'll use your BMI to build a safe, steady plan that fits your life.",
+            box_msg: "Small daily changes add up. We'll start gently and build from there." },
+};
+const bmiRange = b => (b < 18.5 ? 'under' : b < 25 ? 'normal' : b < 30 ? 'over' : 'obese');
+
+const msgCard = (tileCls, icon, title, body) => `
+  <div class="bg-card rounded-2xl border border-border shadow-sm p-4 flex gap-3">
+    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${tileCls}">${icon}</span>
+    <div>
+      <p class="font-semibold text-foreground leading-snug">${title}</p>
+      <p class="text-sm text-muted-foreground mt-1.5">${body}</p>
+    </div>
+  </div>`;
+
+function bmiCard() {
+  if (BAD.weight) return '';
+  const b = bmiOf(S.weight), r = BMI_RANGES[bmiRange(b)];
+  return msgCard(r.tile, ICON.weight('h-5 w-5'), `Your BMI is ${bmiFmt(b)} which is considered ${r.word}`, r.msg);
+}
+
+const UTAH = 'Research from the University of Utah shows that even <b class="text-foreground">just 5 minutes of daily exercise</b> can help you stay fit, boost your energy, and improve your sleep.';
+const AHA  = 'According to the American Heart Association, <b class="text-foreground">losing 5% or more of your body weight can significantly reduce</b> your risk of heart attacks, high blood sugar, high blood pressure.';
+const GAIN = 'Gaining slowly, with enough protein and regular meals, builds strength and energy instead of just weight.';
+
+// null = no message and Continue stays off (same as Simple)
+function targetState() {
+  if (BAD.targetWeight) return null;
+  const cur = S.weight, t = S.targetWeight;
+  if (bmiOf(t) < 18.5) return null;
+  if (t > cur) {
+    if (S.goal === 'weight_loss' || bmiOf(t) >= 25) return null;
+    return { title: `Build strength: <b>gain ${Math.round((t - cur) / cur * 100)}%</b> of your weight`, body: GAIN };
+  }
+  if (t === cur) return { title: '<b>Maintain weight</b>', body: UTAH };
+  const pct = Math.round((cur - t) / cur * 100);
+  return pct < 10
+    ? { title: `Get moving: <b>lose ${pct}%</b> of your weight`, body: UTAH }
+    : { title: `Unlock health benefits: <b>lose ${pct}%</b> of your weight`, body: AHA };
+}
+function targetCard() {
+  const st = targetState();
+  return st ? msgCard('bg-secondary text-primary', ICON.heart('h-4 w-4'), st.title, st.body) : '';
+}
+
+// Scale with even spacing between 15 · 18.5 · 25 · 30 · 40, like Simple
+function bmiPos(b) {
+  const T = [15, 18.5, 25, 30, 40];
+  if (b <= T[0]) return 0;
+  if (b >= T[4]) return 100;
+  for (let i = 0; i < 4; i++) if (b < T[i + 1]) return (i + (b - T[i]) / (T[i + 1] - T[i])) * 25;
+  return 100;
+}
+
+/* Unisex figure: build follows BMI (height + current weight). No gender, no photo. */
+function figureSvg(b) {
+  const w = Math.max(0.8, Math.min(1.75, 1 + (b - 22) * 0.05));
+  const cx = 100, S_ = 38 + (w - 1) * 20, W = 29 * w, H = 32 * w, B = Math.max(0, w - 1.05) * 26;
+  const maxHalf = Math.max(S_, W + B, H), A = 12 + (w - 1) * 10;
+  const rx = 23 * (1 + (w - 1) * 0.22);
+  const skin = '#D6A07C', hair = '#2B2220', shirt = 'hsl(152 55% 42%)', pants = '#2F3A36';
+  const arm = s => {
+    const x0 = cx + s * (S_ - 6), xe = cx + s * (maxHalf + A * 0.35), xh = cx + s * (maxHalf + A * 0.3);
+    return `
+      <line x1="${xe}" y1="138" x2="${xh}" y2="202" stroke="${skin}" stroke-width="${A}" stroke-linecap="round"/>
+      <line x1="${x0}" y1="100" x2="${xe}" y2="140" stroke="${shirt}" stroke-width="${A + 5}" stroke-linecap="round"/>`;
+  };
+  return `
+  <svg viewBox="0 0 200 340" class="h-full w-auto" aria-label="Your current build">
+    ${arm(-1)}${arm(1)}
+    <path d="M ${cx - H} 196 L ${cx + H} 196 L ${cx + H - 3} 322 L ${cx + 3} 322 L ${cx} 232 L ${cx - 3} 322 L ${cx - H + 3} 322 Z" fill="${pants}"/>
+    <ellipse cx="${cx - H / 2}" cy="324" rx="${H / 2 + 3}" ry="6" fill="#1d2420"/>
+    <ellipse cx="${cx + H / 2}" cy="324" rx="${H / 2 + 3}" ry="6" fill="#1d2420"/>
+    <rect x="${cx - 8 - (w - 1) * 4}" y="70" width="${16 + (w - 1) * 8}" height="18" rx="4" fill="${skin}"/>
+    <path d="M ${cx - 13} 84 Q ${cx - S_ + 6} 84 ${cx - S_} 98
+             C ${cx - S_ - 1} 140 ${cx - W - B} 168 ${cx - H} 200
+             L ${cx + H} 200
+             C ${cx + W + B} 168 ${cx + S_ + 1} 140 ${cx + S_} 98
+             Q ${cx + S_ - 6} 84 ${cx + 13} 84 Q ${cx} 97 ${cx - 13} 84 Z" fill="${shirt}"/>
+    <ellipse cx="${cx}" cy="50" rx="${rx}" ry="25" fill="${skin}"/>
+    <path d="M ${cx - rx - 1} 52 C ${cx - rx - 3} 18 ${cx + rx + 3} 18 ${cx + rx + 1} 52 C ${cx + rx - 5} 36 ${cx - rx + 5} 36 ${cx - rx - 1} 52 Z" fill="${hair}"/>
+    <circle cx="${cx - 8}" cy="53" r="2.2" fill="${hair}"/>
+    <circle cx="${cx + 8}" cy="53" r="2.2" fill="${hair}"/>
+    <path d="M ${cx - 7} 62 Q ${cx} 68 ${cx + 7} 62" stroke="${hair}" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </svg>`;
+}
+
+function startingPoint() {
+  const b = bmiOf(S.weight), key = bmiRange(b), r = BMI_RANGES[key];
+  const diff = S.targetWeight - S.weight;
+  const goalText = diff === 0 ? 'Maintain weight' : diff < 0 ? `Lose ${-diff} kg` : `Gain ${diff} kg`;
+  const focus = (GOALS.find(g => g.id === S.goal) || {}).label || '—';
+  const labels = [['under', 'Underweight'], ['normal', 'Normal'], ['over', 'Overweight'], ['obese', 'High']];
+  const row = (icon, label, value) => `
+    <div class="flex items-center gap-3">
+      <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">${icon}</span>
+      <div>
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">${label}</p>
+        <p class="font-semibold text-foreground leading-tight">${value}</p>
+      </div>
+    </div>`;
+  return `
+    <div class="space-y-4">
+      <div class="bg-card rounded-2xl border border-border shadow-sm p-5">
+        <p class="font-semibold text-foreground text-sm">Body Mass Index (BMI)</p>
+        <div class="relative mt-10">
+          <div class="absolute -top-9 -translate-x-1/2 whitespace-nowrap rounded-full bg-foreground px-2.5 py-1 text-xs font-semibold text-background"
+               style="left:${bmiPos(b)}%">You - ${bmiFmt(b)}</div>
+          <div class="flex justify-between text-[11px] text-muted-foreground mb-1.5"><span>15</span><span>18.5</span><span>25</span><span>30</span><span>40</span></div>
+          <div class="relative h-2 rounded-full" style="background:linear-gradient(90deg,#7dd3fc 0%,#34d399 30%,#a3d977 50%,#fbbf24 72%,#f87171 100%)">
+            <span class="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white bg-foreground shadow"
+                  style="left:${bmiPos(b)}%"></span>
+          </div>
+          <div class="flex justify-between gap-1 mt-2 text-[10px] uppercase tracking-normal min-[380px]:tracking-wider">
+            ${labels.map(([k, t]) => `<span class="whitespace-nowrap ${k === key ? 'font-bold text-foreground' : 'text-muted-foreground'}">${t}</span>`).join('')}
+          </div>
+        </div>
+        <div class="mt-4 rounded-xl p-4 ${r.box}">
+          <p class="flex items-center gap-2 font-semibold">${(key === 'normal' ? ICON.ok : ICON.alert)('h-5 w-5 ' + (key === 'normal' ? 'text-primary' : ''))}${r.badge}</p>
+          <p class="text-sm mt-1 opacity-90">${r.box_msg}</p>
+        </div>
+      </div>
+
+      <div class="bg-card rounded-2xl border border-border shadow-sm overflow-hidden flex">
+        <div class="flex-1 p-5 space-y-4">
+          <p class="font-display font-bold text-foreground text-lg">Profile</p>
+          ${row(ICON.target('h-4 w-4'), 'Main focus', focus)}
+          ${row(ICON.ruler('h-4 w-4'), 'Height', `${S.heightFt} ft ${S.heightIn} in · ${cm()} cm`)}
+          ${row(ICON.weight('h-4 w-4'), 'Current weight', `${S.weight} kg`)}
+          ${row(ICON.flag('h-4 w-4'), 'Goal', goalText)}
+        </div>
+        <div class="w-[38%] bg-secondary flex items-end justify-center pt-4">
+          <div class="h-56">${figureSvg(b)}</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ---------- the 11 steps (order set by Shaurya, 22 Dec) ---------- */
+const STEPS = [
+  { // 1
+    title: 'What is your main focus?', cta: 'Continue', valid: () => !!S.goal,
+    body: () => `<div class="space-y-3">${GOALS.map(g => optionRow({
+      selected: S.goal === g.id, title: g.label, onclick: `pick('goal','${g.id}')`,
+    })).join('')}</div>`,
+  },
+  { // 2
+    title: 'What should I call you?', cta: 'Continue', valid: () => S.name.trim().length >= 2,
+    body: () => `
+      <div class="space-y-1.5">
+        ${textInput('name', 'text', '', 'Your full name', S.name,
+          "S.name=this.value; refreshCta(); document.getElementById('name-err').classList.toggle('hidden', !(this.value.length && this.value.trim().length < 2))")}
+        <p id="name-err" class="hidden text-xs text-destructive">Name must be at least 2 characters</p>
+      </div>`,
+  },
+  { // 3
+    title: 'Gender', cta: 'Continue', valid: () => !!S.gender,
+    body: () => `<div class="space-y-3">${GENDERS.map(g => optionRow({
+      selected: S.gender === g.id, title: g.label, onclick: `pick('gender','${g.id}')`,
+    })).join('')}</div>`,
+  },
+  { // 4
+    title: 'Date of Birth', cta: 'Continue', valid: () => true,
+    body: () => `
+      <div class="grid grid-cols-3 gap-3">
+        ${selectField('Day', 'dob-day', Array.from({ length: 31 }, (_, i) => ({ v: i + 1, t: i + 1 })), S.dob.day, 'S.dob.day=+this.value')}
+        ${selectField('Month', 'dob-month', MONTHS.map((m, i) => ({ v: i, t: m })), S.dob.month, 'S.dob.month=+this.value')}
+        ${selectField('Year', 'dob-year', YEARS.map(y => ({ v: y, t: y })), S.dob.year, 'S.dob.year=+this.value')}
+      </div>`,
+  },
+  { // 5
+    title: 'Select your language', sub: "Tara will coach you in the language you're most comfortable with.",
+    cta: 'Continue', valid: () => !!S.lang,
+    body: () => `<div class="space-y-3">${LANGS.map(l => optionRow({
+      selected: S.lang === l.id, title: l.label, sub: l.example, onclick: `pick('lang','${l.id}')`,
+    })).join('')}</div>`,
+  },
+  { // 6
+    title: 'Height', cta: 'Continue', valid: () => true,
+    body: () => `
+      <div class="bg-card rounded-2xl border border-border shadow-sm p-6 text-center">
+        <div class="flex items-baseline justify-center gap-1">
+          <span id="h-ft" class="font-display text-5xl font-extrabold text-foreground">${S.heightFt}</span>
+          <span class="text-muted-foreground text-lg mr-3">ft</span>
+          <span id="h-in" class="font-display text-5xl font-extrabold text-foreground">${S.heightIn}</span>
+          <span class="text-muted-foreground text-lg">in</span>
+        </div>
+        <p id="h-cm" class="text-sm text-muted-foreground mt-1">${cm()} cm</p>
+      </div>
+      <div class="grid grid-cols-2 gap-3 mt-6">
+        ${selectField('Feet', 'h-ft-sel', [3, 4, 5, 6, 7].map(v => ({ v, t: v + ' ft' })), S.heightFt, 'S.heightFt=+this.value; syncHeight()')}
+        ${selectField('Inches', 'h-in-sel', Array.from({ length: 12 }, (_, i) => ({ v: i, t: i + ' in' })), S.heightIn, 'S.heightIn=+this.value; syncHeight()')}
+      </div>`,
+  },
+  { // 7
+    title: 'Current Weight', cta: 'Continue', valid: () => !BAD.weight,
+    body: () => stepper('weight', 30, 200) + `<div id="msg-weight" class="mt-4">${bmiCard()}</div>`,
+  },
+  { // 8
+    title: 'Target Weight', cta: 'Continue', valid: () => !!targetState(),
+    body: () => stepper('targetWeight', 30, 200) + `<div id="msg-targetWeight" class="mt-4">${targetCard()}</div>`,
+  },
+  { // 9
+    title: 'Your starting point', cta: 'Continue', valid: () => true,
+    body: () => startingPoint(),
+  },
+  { // 10
+    title: 'Diet Preferences', sub: 'Select all that apply.', cta: 'Continue', valid: () => S.dietPrefs.length > 0,
+    body: () => `<div class="space-y-3">${DIETS.map(d => optionRow({
+      selected: S.dietPrefs.includes(d.id), title: d.label, multi: true, onclick: `toggleDiet('${d.id}')`,
+    })).join('')}</div>`,
+  },
+  { // 11 — log in with phone OR email (tab switch, like Illume Labs), then Razorpay
+    title: 'Start your 3-day trial', sub: 'Continue with your phone number or email.',
+    cta: 'Start your 3-day trial', valid: () => (S.auth === 'phone' ? phoneOk() : emailOk()),
+    foot: 'Takes 10 seconds • Cancel anytime before day 3',
+    body: () => `
+      <div class="space-y-5">
+        <div class="grid grid-cols-2 gap-1 rounded-full bg-muted p-1 border border-border">
+          ${[['phone', 'Phone'], ['email', 'Email']].map(([id, label]) => `
+            <button type="button" onclick="setAuth('${id}')"
+              class="h-10 rounded-full text-sm transition-colors
+                     ${S.auth === id ? 'bg-card text-foreground font-semibold shadow-sm' : 'text-muted-foreground font-medium'}">${label}</button>`).join('')}
+        </div>
+
+        ${S.auth === 'phone' ? `
+        <div class="space-y-1.5">
+          <label for="phone" class="text-sm font-medium leading-none">Phone Number</label>
+          <div class="flex gap-2">
+            <span class="flex h-12 shrink-0 items-center gap-1.5 rounded-md border border-input bg-background px-3 text-base">🇮🇳 +91</span>
+            ${textInput('phone', 'tel', 'numeric', '10-digit mobile number', S.phone,
+              "this.value=this.value.replace(/\\D/g,'').slice(0,10); S.phone=this.value; refreshCta()")}
+          </div>
+          <p class="text-xs text-muted-foreground">No spam. We'll use this to start your plan on WhatsApp.</p>
+        </div>` : `
+        <div class="space-y-1.5">
+          <label for="email" class="text-sm font-medium leading-none">Email</label>
+          ${textInput('email', 'email', 'email', 'you@example.com', S.email, 'S.email=this.value; refreshCta()')}
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="h-px flex-1 bg-border"></span>
+          <span class="text-xs text-muted-foreground">or</span>
+          <span class="h-px flex-1 bg-border"></span>
+        </div>
+        <button type="button" onclick="googleLogin()"
+          class="inline-flex w-full items-center justify-center gap-3 h-12 rounded-full border border-input bg-card text-base font-semibold text-foreground shadow-sm hover:bg-secondary transition-colors">
+          <svg class="h-5 w-5" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/>
+            <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+            <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+            <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/>
+          </svg>
+          Continue with Google
+        </button>`}
+
+        <div class="bg-secondary rounded-xl p-4 space-y-2">
+          <p class="font-display font-bold text-foreground text-sm">What happens next:</p>
+          <ul class="text-sm text-muted-foreground space-y-1">
+            <li>• ₹3 will be charged today</li>
+            <li>• You'll approve ₹299/month</li>
+            <li>• ₹299 will NOT be charged today</li>
+          </ul>
+        </div>
+      </div>`,
+  },
+];
+
+/* ---------- actions ---------- */
+function pick(key, val) { S[key] = val; render(true); }
+function setAuth(mode) { S.auth = mode; render(true); }
+function googleLogin() { document.getElementById('gsi').classList.remove('hidden'); }
+function closeGoogle() { document.getElementById('gsi').classList.add('hidden'); }
+function pickGoogle(email) {
+  S.auth = 'email'; S.email = email;
+  render(true);
+  openRzp(1);
+}
+function toggleDiet(id) {
+  S.dietPrefs = S.dietPrefs.includes(id) ? S.dietPrefs.filter(x => x !== id) : [...S.dietPrefs, id];
+  render(true);
+}
+function bump(key, d, min, max) { setNum(key, S[key] + d, min, max, true); }
+function setNum(key, v, min, max, rewrite) {
+  const raw = parseInt(v, 10);
+  const n = Math.max(min, Math.min(max, raw || min));
+  S[key] = n;
+  BAD[key] = !rewrite && !(raw >= min && raw <= max);
+  const el = document.getElementById(key);
+  if (rewrite) el.value = n;
+  el.style.width = (String(el.value).length + 0.2) + 'ch';
+  document.getElementById(key + '-lbs').textContent = lbs(n) + ' lbs';
+  const msg = document.getElementById('msg-' + key);
+  if (msg) msg.innerHTML = key === 'weight' ? bmiCard() : targetCard();
+  refreshCta();
+}
+function syncHeight() {
+  document.getElementById('h-ft').textContent = S.heightFt;
+  document.getElementById('h-in').textContent = S.heightIn;
+  document.getElementById('h-cm').textContent = cm() + ' cm';
+}
+function refreshCta() {
+  const btn = document.getElementById('cta');
+  if (btn) btn.disabled = !STEPS[step() - 1].valid();
+}
+function step() { return Math.min(TOTAL, Math.max(1, parseInt(location.hash.slice(1), 10) || 1)); }
+function go(n) {
+  if (n < 1) { location.href = 'https://try.caretara.com/'; return; }
+  location.hash = n;
+}
+function next() {
+  const n = step();
+  if (!STEPS[n - 1].valid()) return;
+  if (n < TOTAL) return go(n + 1);
+  // Phone path: Razorpay already has the mobile, so it opens on UPI AutoPay.
+  // Email path: Razorpay first asks for the mobile (email prefilled), then UPI AutoPay.
+  openRzp(S.auth === 'phone' ? 2 : 1);
+}
+
+/* ---------- Razorpay (real screenshots of today's checkout on try.caretara.com) ---------- */
+function openRzp(screen) {
+  const el = document.getElementById('rzp');
+  const device = window.innerWidth < 768 ? 'phone' : 'laptop';
+  const file = screen === 1 ? 'razorpay-1-contact' : 'razorpay-2-upi';
+  el.querySelector('img').src = `screens/${file}-${device}.png`;
+  el.dataset.screen = screen;
+  el.scrollTop = 0;
+  document.getElementById('rzp-hint').textContent =
+    screen === 1 ? 'Email / Google path: Razorpay asks for the mobile number. Tap to continue.' : 'UPI AutoPay: ₹3 today, ₹299/month after 3 days. Tap to close.';
+  el.classList.remove('hidden');
+}
+function rzpTap() {
+  const el = document.getElementById('rzp');
+  if (el.dataset.screen === '1') return openRzp(2);
+  el.classList.add('hidden');
+}
+
+/* ---------- page shell: heading stays fixed, only the options scroll ---------- */
+function render(keepScroll) {
+  const n = step();
+  const st = STEPS[n - 1];
+  const prev = document.getElementById('scroll');
+  const y = keepScroll && prev ? prev.scrollTop : 0;
+  document.getElementById('app').innerHTML = `
+  <div class="h-[100dvh] bg-background flex flex-col overflow-hidden">
+    <nav class="shrink-0 bg-background/95 backdrop-blur-md border-b border-border">
+      <div class="relative px-4 flex items-center justify-between h-16 short:h-12 max-w-md mx-auto">
+        <button type="button" onclick="go(${n - 1})" aria-label="Back"
+          class="flex h-9 w-9 items-center justify-center rounded-full text-foreground hover:bg-secondary">${I.arrowLeft('h-5 w-5')}</button>
+        <a href="https://try.caretara.com/" class="absolute left-1/2 -translate-x-1/2 text-2xl font-bold uppercase tracking-[0.25em] text-foreground"
+          style="font-family: Inter, 'Helvetica Neue', Arial, sans-serif;">TARA</a>
+        <span class="text-sm font-semibold text-muted-foreground">${n}/${TOTAL}</span>
+      </div>
+      <div class="h-1 w-full bg-secondary">
+        <div class="h-1 bg-primary transition-all duration-300" style="width:${(n / TOTAL) * 100}%"></div>
+      </div>
+    </nav>
+
+    <header class="shrink-0 w-full max-w-md mx-auto px-4 pt-8 md:pt-12 pb-5 text-center short:pt-3 short:pb-3">
+      <h1 class="font-display text-3xl md:text-4xl font-bold text-foreground short:text-xl">${st.title}</h1>
+      ${st.sub ? `<p class="text-muted-foreground mt-3 short:mt-1 short:text-sm">${st.sub}</p>` : ''}
+    </header>
+
+    <main id="scroll" class="flex-1 min-h-0 overflow-y-auto">
+      <div class="w-full max-w-md mx-auto px-4 pt-1 pb-6">${st.body()}</div>
+    </main>
+
+    <div class="shrink-0 bg-background/95 backdrop-blur-md border-t border-border shadow-[0_-2px_10px_rgba(0,0,0,0.06)] px-4 py-3">
+      <div class="max-w-md mx-auto">
+        <button id="cta" type="button" onclick="next()" ${st.valid() ? '' : 'disabled'}
+          class="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-primary text-primary-foreground hover:bg-primary/90 w-full rounded-full font-semibold h-12 text-base shadow-md transition-colors disabled:pointer-events-none disabled:opacity-50">
+          ${st.cta}${I.arrowRight('ml-1 h-4 w-4')}
+        </button>
+        ${st.foot ? `<p class="text-xs text-center text-muted-foreground mt-2 short:hidden">${st.foot}</p>` : ''}
+      </div>
+    </div>
+  </div>
+
+  <div id="rzp" class="hidden fixed inset-0 z-[60] overflow-y-auto bg-white md:bg-[#646464] cursor-pointer" onclick="rzpTap()">
+    <img alt="Razorpay checkout" class="block w-full h-auto md:h-full md:object-contain" />
+    <div class="fixed left-1/2 -translate-x-1/2 bottom-24 md:bottom-6 max-w-[90%] rounded-full bg-black/75 px-4 py-2 text-center text-xs text-white">
+      <span id="rzp-hint"></span>
+    </div>
+  </div>
+
+  <div id="gsi" class="hidden">
+  <div class="fixed inset-0 z-[55] overflow-y-auto bg-white md:bg-black/40 md:flex md:justify-center md:p-4" onclick="if (event.target === this) closeGoogle()">
+    <div class="min-h-full w-full md:min-h-0 md:my-auto md:w-[450px] md:rounded-lg md:border md:border-[#dadce0] md:shadow-xl bg-white flex flex-col text-[#202124]"
+      style="font-family: 'Google Sans', Roboto, Arial, sans-serif;">
+      <div class="flex items-center gap-3 border-b border-[#dadce0] px-4 h-14">
+        <svg class="h-5 w-5" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/>
+          <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+          <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+          <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/>
+        </svg>
+        <span class="text-sm text-[#5f6368]">Sign in with Google</span>
+        <button type="button" onclick="closeGoogle()" aria-label="Close" class="ml-auto h-9 w-9 rounded-full text-xl text-[#5f6368] hover:bg-[#f1f3f4]">×</button>
+      </div>
+      <div class="px-6 pt-8 pb-4">
+        <div class="mx-auto mb-4 h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm"
+          style="font-family: Inter, 'Helvetica Neue', Arial, sans-serif;">T</div>
+        <h2 class="text-2xl text-center">Choose an account</h2>
+        <p class="mt-2 text-center text-base">to continue to <span class="text-[#1a73e8] font-medium">CareTara</span></p>
+      </div>
+      <div class="px-2">
+        <button type="button" onclick="pickGoogle('priya@example.com')"
+          class="flex w-full items-center gap-3 border-b border-[#dadce0] px-4 py-3 text-left hover:bg-[#f8f9fa]">
+          <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#7b1fa2] text-sm font-medium text-white">P</span>
+          <span><span class="block text-sm font-medium">Priya Sharma</span><span class="block text-xs text-[#5f6368]">priya@example.com</span></span>
+        </button>
+        <button type="button" onclick="pickGoogle('priya@example.com')"
+          class="flex w-full items-center gap-3 border-b border-[#dadce0] px-4 py-3 text-left hover:bg-[#f8f9fa]">
+          <span class="flex h-8 w-8 items-center justify-center rounded-full text-[#5f6368]">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/></svg>
+          </span>
+          <span class="text-sm font-medium">Use another account</span>
+        </button>
+      </div>
+      <p class="px-6 pt-6 pb-8 text-xs leading-5 text-[#5f6368]">
+        To continue, Google will share your name, email address, language preference and profile picture with CareTara.
+        Before using this app, you can review CareTara's <span class="text-[#1a73e8]">privacy policy</span> and <span class="text-[#1a73e8]">terms of service</span>.
+      </p>
+      <div class="mt-auto flex gap-6 px-6 pb-5 text-xs text-[#5f6368]">
+        <span>English (India)</span><span class="ml-auto">Help</span><span>Privacy</span><span>Terms</span>
+      </div>
+    </div>
+  </div>
+  </div>`;
+  document.getElementById('scroll').scrollTop = y;
+}
+window.addEventListener('hashchange', () => render(false));
+render(false);
+</script>
+</body>
+</html>
