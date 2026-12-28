@@ -168,7 +168,7 @@
       document.querySelectorAll('#switch button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
     }
     document.getElementById('switch').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setV(b.dataset.v); });
-    setV(q.get('v') || 'a');
+    setV(q.get('v') || 'b');
     function openPlan() { document.getElementById('chat').classList.add('hidden'); document.getElementById('plan').classList.remove('hidden'); }
     function closePlan() { document.getElementById('plan').classList.add('hidden'); document.getElementById('chat').classList.remove('hidden'); }
     if (q.get('screen') === 'plan') openPlan();
