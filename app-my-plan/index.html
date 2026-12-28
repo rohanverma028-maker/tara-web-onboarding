@@ -36,7 +36,7 @@
                       display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
 
     /* ── NEW: My Plan button, 3 looks ───────────────────────────── */
-    .planBtn { height: 40px; border-radius: 10px; display: flex; align-items: center; gap: 6px; padding: 0 12px;
+    .planBtn { height: 40px; border-radius: 10px; display: flex; align-items: center; gap: 6px; padding: 0 10px;
                font: 600 13px Inter, sans-serif; cursor: pointer; white-space: nowrap; }
     .planBtn.a { background: #fff; border: 1px solid var(--border); color: var(--black); }
     .planBtn.b { background: var(--primaryLight); border: 1px solid #bbf7d0; color: var(--primaryDark); }
@@ -194,7 +194,7 @@
       document.querySelectorAll('#iconSwitch button').forEach(b => b.classList.toggle('on', b.dataset.i === i));
     }
     document.getElementById('iconSwitch').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setI(b.dataset.i); });
-    setI(q.get('i') || 'emoji');
+    setI(q.get('i') || 'plate');
     function openPlan() { document.getElementById('chat').classList.add('hidden'); document.getElementById('plan').classList.remove('hidden'); }
     function closePlan() { document.getElementById('plan').classList.add('hidden'); document.getElementById('chat').classList.remove('hidden'); }
     if (q.get('screen') === 'plan') openPlan();

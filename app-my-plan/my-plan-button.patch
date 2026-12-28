@@ -1,6 +1,125 @@
+diff --git a/assets/tara/my-plan-plate.png b/assets/tara/my-plan-plate.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..f0a996a555f38fb826d26a787cb02e1cb427d234
+GIT binary patch
+literal 667
+zcmV;M0%ZM(P)<h;3K|Lk000e1NJLTq000yK000yS1^@s6jfou%0006|Nkl<Zc$}<M
+zJ!lkB5T1FvF^!E}SVe3s1TBIfq}9_RCg&-L3MROzL_si08o|OGqJmch-NqjT!3_q~
+zM3CG?V&PvaidtxAAq4O6uMyGR_r`C}+_|o|3x*rmeLwT&n|U+eJVhNAMI9D9`mOSd
+zc|#`O+^oCR68(oX?IXJeAQlf3XG-x!?q>h`Wud)1=&~0+4&7Ub>m0vOg8euXKWaso
+zCXQbmBhn{Hb51kz6NcCud``sY5Y6;rWaE^)a#DJxcCA)na2>Jti?9dpRi*T2A+^p3
+z?+5lBXR=T>V!lV`o6)5Lau8k+q7C@^6v;MNTrr}0i20Qg?HOe~U=a`db1Z+rB2h^X
+zSlwl&eK0-*<tWDUBs51Xr&-JwVKqf!M1(vX9)Q!Qe+AQ=tn_y@3L_+6G2}@2EI{sK
+z+*2Q^%(U`)qi_jf9JH0y8*2Rq0Ji|+M7o+=+1ieWy~6ZD6b)ehG7c7rwylfsYKOtk
+zHNOMkzJIQ~WD)v--&))%p9T1ujch_*pJ2YxnJn&(E3Hr;L!v@kb-%~hO@iEJRap^V
+zGfcC{-x)C82X$tUx67pD9Sdzi5elft(Lll@C?4pk%dpy<8sP`GQb7f8laZ^&V&qFs
+zAd*28=M*Zu0+k*jRt&IFI2fyq%zum9x8<R9*~b~gR)(G-=^nUtxJ7JM!{FdfI4RfM
+zs+Y8F3%J;?+oRTFM(cr(Aa+B?BvI?_tskgPx3kUc<+?jNfng%+aYzM3=^v*Z`ZPTM
+zmNF!6%hX}%_>27u00960hlY!G00006Nkl<Z0|3|Z`68>oR^R{t002ovPDHLkV1kIx
+BEXx1@
+
+literal 0
+HcmV?d00001
+
+diff --git a/assets/tara/my-plan-plate@2x.png b/assets/tara/my-plan-plate@2x.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..59d857175a6ac97ed7bb0ad55257807f73baa32f
+GIT binary patch
+literal 1493
+zcmV;`1uFW9P)<h;3K|Lk000e1NJLTq001Ze001Zm1^@s6jQ+T7000GwNkl<Zc%1B5
+zX>3$g6h8O9iY%fDI@7waMG1=`{tz$(8ViI<XKF>`hHa-If(X@Uh?=+pajE@dG*~JY
+zEX=f`NUUIIiX}9otudDLM>T+kA5yTkGb2q@D7JRq^}Eye-n_Q6yy-&vgD<&r&pmfJ
+z-#d3ZcQ}o6a2n^hN^qnw2xfS4v+N$n_E<7qAxK+;?J->dAu+fEBjy(*A{~N-K1O2*
+z%^};Q%!#k)EUfkS%L$;98*7-!NvNb|>2ey40%lcaO}xY>E@F(&CeEfZA$nCN+SRb~
+z(}kkic1nTVV2p^M-IKEx3!$i+Xst2-0)9uv1S5s3WOqASP***FdiPHM3V&aWVYVf*
+zF|1vjQMG2V&FyFajT#i!CTz^;Zg73?)bEqq`#&fOeIt%4!E}#fgDQA4W3<Ag{uAZT
+z;l4NEz-PefMY!=J=zlizksp-qcD!TKnZ36omc5jw*k0w_B7`V26pYS*P)VrJR~fI5
+z&Ew2uq`rX0d9n;|zKm(Vo-=+3n;{{&lnC0Ya&l-OxqZP2Q#R0}Uxe+|&ijNa9>H2$
+zDw`r*#yV`pI;;&A)K(B<jaU-J@bZUR-(r=-JS%oBPce*rU=%QY!2;j<Y2m+av3VRv
+zNEJsx?n%@v&<M^z`F?cT4X^)ZugZNe<nonajCIiw#i}R??x$n~<)KXR=^e+<9IfGZ
+zL6>jyjg{H+()!XGBSg#)6hi7YX=aj8zqGrZPX%1w&lsoIDFv7b?ug$^%rPX+UzNF{
+zr0tIw??(q}wuryGr-Hm4X$o}NNXLvJ;7!}7xyu9jzPD)L<{|yoNJvmNlGmBplTubV
+zTLf{2rm7D;QQMSW<$NBMOElfD3a6#P!n*QMvHzmp7h@em%EnsUV~iJ8BTm4^+D#TQ
+zWDVk&{njk2DqC(;GIqFMPa8~Kp6$r@wNV^khi{Z0p%qu&>~_v)J!yw%xCDn1R_E)o
+z%IL>w2ePNb1$Szd&C*lJ#$Y7ex*S$0Gq~|c0ODn`faJTFMRsKbO8CF?N-v)o?af-r
+z0tB%W#&AN+(!^d}XRmUUVmaL#tM8};3nPZ0m-=t;p-ApQd2DD1E7wd9Pf(-lO%->M
+z1z?I78^bYnRud;!>6?@wBYxUwEa;xDb@k`5Sx#z|OK{<@PBsRn*rm%#m>TUBdFc=*
+zX{sR7j(F#AQi7a|rl=+HKtHeO(E;qts9ZBEUVq#)70Bjl#fA=-_q4dS?_s?j#13Mk
+zZ8x7DDG}_*_qHHArxmm1<sT^UzAtyMrkkrO{0D?mn{5ZPuG9NT&mz?`(~%?;9*JIX
+z*lscm2(>1WeM@&SB9L-j#(H{N=HYN(5wbQ-nSq~OtY`8+h*W||m!PdjT5TF+Q{<4Z
+zcD#ntLQVU9z*W~kBPAHh_mv_$qZKnjp!~x6`d|9e`ZBTiz8=t69!rcSn>202_(MUL
+z_v3W8^Kqfln}%_fZ%t;~S~LT<2_~L1m7m6x?(0%+_yadZ9?ruxAi5Vdr{wn_or@5M
+z*MbG!*$BC6WVnSf4j4lqF6=C-ZBAy|@;MkPsH;QhR2+>7S&_Zx;xe&6rzDu~{RE0{
+zV)e7J+)U=lLBL9RhEh;jpwRa&SwKn$HN3G4A%8EtQ=yT(1L4zNY=%;J<T#@3lW=tx
+zV{8&W<aT&^8Q3f|J->02P)We$d&R2Fly4Gz`5ru)TJbKC9$2ZVZ$gCfSme-%a1mxs
+z#`i(L37g_8N&&-q)pZseJ%O`p6}%^3X^9OAYJu0bF1W4xR)l0Jk&_tFU5wyUhF^!R
+zJlq2`Jd8@PaCW`_Ut~>M8ddP2iuezhu|zz(G5@iWFMin}(OY3G5X<hE{-rh=xcV3H
+vNHOjS{to~E|NlG;>;3=$00v1!K~w_(6AlwsYOp)d00000NkvXXu0mjfql?V~
+
+literal 0
+HcmV?d00001
+
+diff --git a/assets/tara/my-plan-plate@3x.png b/assets/tara/my-plan-plate@3x.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..afdd5889ae2a129df85d9040aafd3334fab65718
+GIT binary patch
+literal 2009
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/screens/main/ChatScreen.tsx b/src/screens/main/ChatScreen.tsx
+index e4b62a2..80b8792 100644
 --- a/src/screens/main/ChatScreen.tsx
 +++ b/src/screens/main/ChatScreen.tsx
-@@ -1977,6 +1977,11 @@
+@@ -336,6 +336,7 @@ const mergeMessages = (prev: Message[], server: Message[]): Message[] => {
+ };
+ 
+ const CHAT_DOODLE = require('../../../assets/chat-doodle-bg.png');
++const MY_PLAN_PLATE = require('../../../assets/tara/my-plan-plate.png');
+ 
+ const ChatBg = () => (
+   <ImageBackground
+@@ -1977,6 +1978,11 @@ export default function ChatScreen() {
    sendPhotoRef.current = sendPhoto;
  
    // ── Menu actions ─────────────────────────────────────────────────────────
@@ -12,7 +131,7 @@
    const handleMenuAction = (action: 'profile' | 'plan' | 'sources' | 'help' | 'logout') => {
      setMenuVisible(false);
      if (action === 'profile') navigation.navigate('Profile');
-@@ -2309,7 +2314,10 @@
+@@ -2309,7 +2315,10 @@ export default function ChatScreen() {
                </View>
              </View>
            </View>
@@ -24,23 +143,23 @@
          </View>
          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: C.chatBg }}>
            <ActivityIndicator color={C.primary} />
-@@ -2345,6 +2353,15 @@
+@@ -2344,6 +2353,15 @@ export default function ChatScreen() {
+           </View>
          </View>
          <View style={s.headerRight}>
-           <TouchableOpacity
++          <TouchableOpacity
 +            style={s.planBtn}
 +            onPress={openMyPlan}
 +            activeOpacity={0.7}
 +            accessibilityLabel="My Plan"
 +          >
-+            <Ionicons name="document-text-outline" size={18} color={C.primary} />
++            <Image source={MY_PLAN_PLATE} style={s.planBtnIcon} />
 +            <Text style={s.planBtnText}>My Plan</Text>
 +          </TouchableOpacity>
-+          <TouchableOpacity
+           <TouchableOpacity
              style={s.callOutlineBtn}
              onPress={() => startCall()}
-             activeOpacity={0.7}
-@@ -2802,7 +2819,7 @@
+@@ -2802,7 +2820,7 @@ const s = StyleSheet.create({
      elevation: 2,
    },
    headerLeft:  { flexDirection: 'row', alignItems: 'center', gap: 10 },
@@ -49,18 +168,18 @@
    iconBtn: {
      width: 40, height: 40, borderRadius: 20,
      alignItems: 'center', justifyContent: 'center',
-@@ -2811,7 +2828,15 @@
-     width: 40, height: 40, borderRadius: 10,
+@@ -2812,6 +2830,15 @@ const s = StyleSheet.create({
      borderWidth: 1, borderColor: '#e5e7eb',
      alignItems: 'center', justifyContent: 'center',
-+  },
+   },
 +  planBtn: {
 +    flexDirection: 'row', alignItems: 'center', gap: 6,
-+    height: 40, borderRadius: 10, paddingHorizontal: 12,
++    height: 40, borderRadius: 10, paddingHorizontal: 10,
 +    backgroundColor: C.primaryLight,
 +    borderWidth: 1, borderColor: '#bbf7d0',
-   },
-+  planBtnPlaceholder: { width: 96 },
++  },
++  planBtnPlaceholder: { width: 94 },
++  planBtnIcon: { width: 20, height: 20 },
 +  planBtnText: { fontSize: 13, fontFamily: 'Inter-SemiBold', color: C.primaryDark },
  
    // Dropdown menu
