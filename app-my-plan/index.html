@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tara app — My Plan button in chat header</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+  <style>
+    /* Values copied from tara-app src/screens/main/ChatScreen.tsx + PlanScreen.tsx + components/ui.tsx (C) */
+    :root {
+      --primary: #16a34a; --primaryLight: #f0fdf4; --primaryBubble: #dcf8c6; --primaryDark: #006b2c;
+      --black: #0a0a0a; --gray: #6b7280; --border: #e5e7eb; --textSecondary: #5f5e5e; --chatBg: #e5ddd5;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; font-family: Inter, sans-serif; }
+    body { background: #fff; }
+    ion-icon { display: block; }
+    .screen { position: fixed; inset: 0; display: flex; flex-direction: column; background: #fff; }
+    .hidden { display: none !important; }
+
+    /* header: height 60, padding 0 12, border-bottom #e5e7eb, light shadow */
+    .header { height: 60px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between;
+              background: #fff; border-bottom: 1px solid var(--border); box-shadow: 0 2px 4px rgba(0,0,0,.04); position: relative; z-index: 2; }
+    .headerLeft { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .headerRight { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .iconBtn { width: 40px; height: 40px; border-radius: 20px; display: flex; align-items: center; justify-content: center; border: 0; background: none; padding: 0; cursor: pointer; }
+    .avatar { width: 40px; height: 40px; border-radius: 20px; object-fit: cover; flex-shrink: 0; }
+    .headerName { font-size: 16px; font-weight: 700; color: var(--black); }
+    .onlineRow { display: flex; align-items: center; gap: 4px; }
+    .onlineDot { width: 7px; height: 7px; border-radius: 4px; background: #22c55e; }
+    .onlineText { font-size: 12px; font-weight: 500; color: var(--primary); }
+    .callOutlineBtn { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border); background: #fff;
+                      display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+
+    /* ── NEW: My Plan button, 3 looks ───────────────────────────── */
+    .planBtn { height: 40px; border-radius: 10px; display: flex; align-items: center; gap: 6px; padding: 0 12px;
+               font: 600 13px Inter, sans-serif; cursor: pointer; white-space: nowrap; }
+    .planBtn.a { background: #fff; border: 1px solid var(--border); color: var(--black); }
+    .planBtn.b { background: var(--primaryLight); border: 1px solid #bbf7d0; color: var(--primaryDark); }
+    .planBtn.c { width: 40px; padding: 0; justify-content: center; background: #fff; border: 1px solid var(--border); }
+    .planBtn.c span { display: none; }
+
+    /* chat */
+    .chat { flex: 1; min-height: 0; overflow-y: auto; background: var(--chatBg) url(chat-doodle.png) repeat; background-size: 512px;
+            padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+    .datePill { align-self: center; background: rgba(255,255,255,.92); padding: 4px 12px; border-radius: 8px; font-size: 12px; font-weight: 500; color: var(--gray); margin: 8px 0; }
+    .bubble { max-width: 78%; padding: 8px 12px; border-radius: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.05); font-size: 14px; line-height: 20px; color: #1f2937; }
+    .tara { align-self: flex-start; background: #fff; border-top-left-radius: 2px; }
+    .user { align-self: flex-end; background: var(--primaryBubble); border-top-right-radius: 2px; }
+    .time { font-size: 10px; color: #9ca3af; text-align: right; margin-top: 3px; }
+    .composerWrap { padding: 8px 10px 24px; background: var(--chatBg) url(chat-doodle.png) repeat; background-size: 512px; }
+    .composer { background: #fff; border-radius: 20px; padding: 10px 14px 8px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+    .composer .ph { font-size: 15px; color: #9ca3af; padding: 4px 0; }
+    .composerRow { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
+    .tools { display: flex; gap: 4px; }
+    .tools div { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
+    .send { width: 40px; height: 40px; border-radius: 20px; background: #d1d5db; display: flex; align-items: center; justify-content: center; }
+
+    /* Plan screen (existing PlanScreen.tsx, ready state) */
+    .pHeader { display: flex; align-items: center; padding: 8px 16px 12px; border-bottom: 1px solid var(--border); }
+    .pBack { font: 600 22px Inter; line-height: 26px; color: var(--black); padding: 4px; margin-right: 8px; background: none; border: 0; cursor: pointer; }
+    .pTitle { flex: 1; font-size: 18px; font-weight: 700; color: var(--black); }
+    .pRefresh { font: 700 22px Inter; color: var(--primary); padding: 4px; }
+    .pScroll { flex: 1; overflow-y: auto; padding: 8px 0 16px; }
+    .intro { display: flex; align-items: center; gap: 12px; margin: 8px 16px 16px; padding: 16px; border-radius: 16px; background: var(--primaryLight); border: 1px solid #bbf7d0; }
+    .introIcon { width: 48px; height: 48px; border-radius: 24px; background: #fff; display: flex; align-items: center; justify-content: center; }
+    .introIcon img { width: 36px; height: 36px; object-fit: contain; }
+    .introHeading { font-size: 15px; font-weight: 700; color: var(--primaryDark); margin-bottom: 2px; }
+    .introSub { font-size: 13px; color: var(--primary); line-height: 18px; }
+    .metaRow { display: flex; gap: 12px; margin: 0 16px 8px; }
+    .metaChip { flex: 1; text-align: center; padding: 12px 0; border-radius: 12px; background: #f9fafb; border: 1px solid var(--border); }
+    .metaValue { font-size: 18px; font-weight: 700; color: var(--primaryDark); }
+    .metaLabel { font-size: 11px; color: var(--gray); margin-top: 2px; }
+    .pdf { display: flex; align-items: center; gap: 16px; margin: 8px 16px 16px; padding: 18px; border-radius: 16px; background: var(--primaryDark); }
+    .doc { width: 72px; height: 88px; border-radius: 10px; background: #fff; display: flex; align-items: center; justify-content: center; position: relative; flex-shrink: 0; }
+    .badge { position: absolute; bottom: 6px; right: 6px; background: var(--primary); color: #fff; font-size: 9px; font-weight: 700; letter-spacing: .5px; padding: 2px 6px; border-radius: 4px; }
+    .pdfTitle { font-size: 17px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+    .pdfSub { font-size: 13px; color: rgba(255,255,255,.85); margin-bottom: 10px; }
+    .pdfOpen { font-size: 14px; font-weight: 600; color: #bbf7d0; }
+    .hint { margin: 4px 16px 0; padding: 14px; border-radius: 12px; background: #f9fafb; border: 1px solid var(--border); font-size: 14px; line-height: 20px; color: var(--textSecondary); text-align: center; }
+
+    /* mock-only switcher (not part of the app) */
+    .switch { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 9; display: flex; gap: 4px;
+              background: rgba(17,24,39,.88); padding: 4px; border-radius: 999px; font: 600 12px Inter; }
+    .switch button { border: 0; background: none; color: #d1d5db; padding: 6px 10px; border-radius: 999px; cursor: pointer; font: inherit; }
+    .switch button.on { background: #fff; color: #111; }
+    body.shot .switch { display: none; }
+  </style>
+</head>
+<body>
+  <!-- CHAT -->
+  <div class="screen" id="chat">
+    <div class="header">
+      <div class="headerLeft">
+        <button class="iconBtn" aria-label="Menu"><ion-icon name="menu-outline" style="font-size:28px;color:#0a0a0a"></ion-icon></button>
+        <img class="avatar" src="coach.jpg" alt="Tara" />
+        <div>
+          <div class="headerName">Tara</div>
+          <div class="onlineRow"><div class="onlineDot"></div><div class="onlineText">online</div></div>
+        </div>
+      </div>
+      <div class="headerRight">
+        <button class="planBtn a" id="planBtn" onclick="openPlan()" aria-label="My Plan">
+          <ion-icon name="document-text-outline" style="font-size:18px;color:#16a34a"></ion-icon><span>My Plan</span>
+        </button>
+        <button class="callOutlineBtn" aria-label="Call Tara"><ion-icon name="call" style="font-size:18px;color:#16a34a"></ion-icon></button>
+      </div>
+    </div>
+
+    <div class="chat">
+      <div class="datePill">Today</div>
+      <div class="bubble tara">Good morning Priya! ☀️ Aaj breakfast mein kya liya?<div class="time">8:02 AM</div></div>
+      <div class="bubble user">Poha aur ek cup chai<div class="time">8:15 AM ✓✓</div></div>
+      <div class="bubble tara">Badhiya choice! Poha mein thodi moongfali ya sprouts add karo, protein badhega. Lunch mein plan wali dal-roti lena mat bhoolna 😊<div class="time">8:16 AM</div></div>
+      <div class="bubble user">Plan mein dinner kya tha?<div class="time">8:20 AM ✓✓</div></div>
+      <div class="bubble tara">Aapka poora meal plan upar <b>My Plan</b> mein hai, kabhi bhi khol sakte ho 👆<div class="time">8:20 AM</div></div>
+    </div>
+
+    <div class="composerWrap">
+      <div class="composer">
+        <div class="ph">Message</div>
+        <div class="composerRow">
+          <div class="tools">
+            <div><ion-icon name="attach-outline" style="font-size:24px;color:#6b7280"></ion-icon></div>
+            <div><ion-icon name="camera-outline" style="font-size:24px;color:#6b7280"></ion-icon></div>
+          </div>
+          <div class="send"><ion-icon name="send" style="font-size:18px;color:#fff"></ion-icon></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAN (existing screen, opened by the new button) -->
+  <div class="screen hidden" id="plan">
+    <div class="pHeader">
+      <button class="pBack" onclick="closePlan()">←</button>
+      <div class="pTitle">Your Plan</div>
+      <div class="pRefresh">↻</div>
+    </div>
+    <div class="pScroll">
+      <div class="intro">
+        <div class="introIcon"><img src="star.png" alt="" /></div>
+        <div><div class="introHeading">Priya's meal plan</div><div class="introSub">Your meal plan in one PDF — open anytime.</div></div>
+      </div>
+      <div class="metaRow">
+        <div class="metaChip"><div class="metaValue">1450</div><div class="metaLabel">kcal/day</div></div>
+        <div class="metaChip"><div class="metaValue">27.1</div><div class="metaLabel">BMI</div></div>
+        <div class="metaChip"><div class="metaValue">64 kg</div><div class="metaLabel">Target</div></div>
+      </div>
+      <div class="pdf">
+        <div class="doc"><ion-icon name="document-text" style="font-size:24px;color:#16a34a"></ion-icon><div class="badge">PDF</div></div>
+        <div><div class="pdfTitle">Priya's meal plan</div><div class="pdfSub">Meals · PDF</div><div class="pdfOpen">Tap to open →</div></div>
+      </div>
+      <div class="hint">Ask Tara in chat if you want changes to your meals.</div>
+    </div>
+  </div>
+
+  <div class="switch" id="switch">
+    <button data-v="a">A · Outline</button><button data-v="b">B · Green</button><button data-v="c">C · Icon only</button>
+  </div>
+
+  <script>
+    const q = new URLSearchParams(location.search);
+    if (q.has('shot')) document.body.classList.add('shot');
+    function setV(v) {
+      document.getElementById('planBtn').className = 'planBtn ' + v;
+      document.querySelectorAll('#switch button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+    }
+    document.getElementById('switch').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setV(b.dataset.v); });
+    setV(q.get('v') || 'a');
+    function openPlan() { document.getElementById('chat').classList.add('hidden'); document.getElementById('plan').classList.remove('hidden'); }
+    function closePlan() { document.getElementById('plan').classList.add('hidden'); document.getElementById('chat').classList.remove('hidden'); }
+    if (q.get('screen') === 'plan') openPlan();
+  </script>
+</body>
+</html>
