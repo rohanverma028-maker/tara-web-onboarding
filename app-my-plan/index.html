@@ -6,6 +6,8 @@
   <title>Tara app — My Plan button in chat header</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css" rel="stylesheet" />
   <style>
     /* Values copied from tara-app src/screens/main/ChatScreen.tsx + PlanScreen.tsx + components/ui.tsx (C) */
     :root {
@@ -85,7 +87,12 @@
               background: rgba(17,24,39,.88); padding: 4px; border-radius: 999px; font: 600 12px Inter; }
     .switch button { border: 0; background: none; color: #d1d5db; padding: 6px 10px; border-radius: 999px; cursor: pointer; font: inherit; }
     .switch button.on { background: #fff; color: #111; }
+    .switch.icons { bottom: 136px; flex-wrap: wrap; justify-content: center; width: max-content; max-width: 96vw; }
     body.shot .switch { display: none; }
+    .planIcon { display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; font-style: normal; color: var(--primary); line-height: 1; }
+    .planIcon .material-icons { font-size: 20px; }
+    .planIcon .mdi { font-size: 20px; }
+    .planIcon .emoji { font-size: 18px; }
   </style>
 </head>
 <body>
@@ -102,7 +109,7 @@
       </div>
       <div class="headerRight">
         <button class="planBtn a" id="planBtn" onclick="openPlan()" aria-label="My Plan">
-          <ion-icon name="document-text-outline" style="font-size:18px;color:#16a34a"></ion-icon><span>My Plan</span>
+          <i id="planIcon" class="planIcon"></i><span>My Plan</span>
         </button>
         <button class="callOutlineBtn" aria-label="Call Tara"><ion-icon name="call" style="font-size:18px;color:#16a34a"></ion-icon></button>
       </div>
@@ -159,6 +166,10 @@
   <div class="switch" id="switch">
     <button data-v="a">A · Outline</button><button data-v="b">B · Green</button><button data-v="c">C · Icon only</button>
   </div>
+  <div class="switch icons" id="iconSwitch">
+    <button data-i="doc">Doc</button><button data-i="emoji">🍽️</button><button data-i="dinner">Plate</button>
+    <button data-i="plate">Green plate</button><button data-i="fork">Fork-knife</button><button data-i="rice">Bowl</button>
+  </div>
 
   <script>
     const q = new URLSearchParams(location.search);
@@ -169,6 +180,21 @@
     }
     document.getElementById('switch').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setV(b.dataset.v); });
     setV(q.get('v') || 'b');
+    // Every icon here exists in @expo/vector-icons (already in the app) or is a system emoji.
+    const ICONS = {
+      doc:    '<ion-icon name="document-text-outline" style="font-size:18px"></ion-icon>',          // Ionicons document-text-outline
+      emoji:  '<span class="emoji">🍽️</span>',                                                     // system emoji
+      dinner: '<span class="material-icons">dinner_dining</span>',                                 // MaterialIcons dinner-dining
+      fork:   '<span class="mdi mdi-silverware-fork-knife"></span>',                               // MaterialCommunityIcons silverware-fork-knife
+      rice:   '<span class="material-icons">rice_bowl</span>',                                     // MaterialIcons rice-bowl
+      plate:  '<img src="plate.svg" alt="" style="width:20px;height:20px" />',                     // custom asset (PNG in app)
+    };
+    function setI(i) {
+      document.getElementById('planIcon').innerHTML = ICONS[i];
+      document.querySelectorAll('#iconSwitch button').forEach(b => b.classList.toggle('on', b.dataset.i === i));
+    }
+    document.getElementById('iconSwitch').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setI(b.dataset.i); });
+    setI(q.get('i') || 'emoji');
     function openPlan() { document.getElementById('chat').classList.add('hidden'); document.getElementById('plan').classList.remove('hidden'); }
     function closePlan() { document.getElementById('plan').classList.add('hidden'); document.getElementById('chat').classList.remove('hidden'); }
     if (q.get('screen') === 'plan') openPlan();
